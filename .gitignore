@@ -1,6 +1,9 @@
 /*
 !/.eslint-ignore
 !/.gitattributes
+!/.github/
+/.github/*
+!/.github/workflows/
 !/.gitignore
 !/.nvmrc
 !/.pnpmfile.mjs
