@@ -1,0 +1,21 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/*
+ * Modern UI module: "Command Center".
+ *
+ * The command center sits on a transparent background at rest and only reveals
+ * the command-center active background/border on hover, instead of carrying a
+ * solid fill the whole time.
+ *
+ * All rules are gated behind the `.modern-ui` class, which
+ * the ModernUIContribution toggles onto the workbench container(s) when
+ * the `workbench.experimental.modernUI` (Modern UI Update) setting is enabled.
+ */
+
+/* Keep unavailable navigation actions on the contributed command-center foreground. */
+.modern-ui.monaco-workbench .part.titlebar .command-center > .monaco-toolbar > .monaco-action-bar > .actions-container > .action-item > .action-label:is(.codicon-arrow-left, .codicon-arrow-right) {
+	color: var(--vscode-commandCenter-foreground);
+}

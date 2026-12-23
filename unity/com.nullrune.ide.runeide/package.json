@@ -1,0 +1,11 @@
+{
+  "name": "com.nullrune.ide.runeide",
+  "displayName": "RuneIDE Editor",
+  "description": "Use RuneIDE as Unity's external script editor",
+  "version": "1.0.0",
+  "unity": "2021.3",
+  "dependencies": {},
+  "author": {
+    "name": "Nullrune"
+  }
+}

@@ -1,0 +1,54 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/* Masks instead of glyphs, so the icons take the current icon color like codicons do. This also wins over a product icon theme. */
+.monaco-workbench .codicon.codicon-explorer-view-icon::before,
+.monaco-workbench .codicon.codicon-search-view-icon::before,
+.monaco-workbench .codicon.codicon-source-control-view-icon::before,
+.monaco-workbench .codicon.codicon-run-view-icon::before,
+.monaco-workbench .codicon.codicon-extensions-view-icon::before,
+.monaco-workbench .codicon.codicon-test-view-icon::before,
+.monaco-workbench .codicon.codicon-remote-explorer-view-icon::before {
+	content: '';
+	display: block;
+	width: 1em;
+	height: 1em;
+	background-color: currentColor;
+}
+
+.monaco-workbench .codicon.codicon-explorer-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-explorer.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-explorer.svg') no-repeat center / contain;
+}
+
+.monaco-workbench .codicon.codicon-search-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-search.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-search.svg') no-repeat center / contain;
+}
+
+.monaco-workbench .codicon.codicon-source-control-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-source-control.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-source-control.svg') no-repeat center / contain;
+}
+
+.monaco-workbench .codicon.codicon-run-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-debug.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-debug.svg') no-repeat center / contain;
+}
+
+.monaco-workbench .codicon.codicon-extensions-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-extensions.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-extensions.svg') no-repeat center / contain;
+}
+
+.monaco-workbench .codicon.codicon-test-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-testing.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-testing.svg') no-repeat center / contain;
+}
+
+.monaco-workbench .codicon.codicon-remote-explorer-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-remote.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-remote.svg') no-repeat center / contain;
+}

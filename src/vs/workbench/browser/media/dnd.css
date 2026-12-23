@@ -1,0 +1,33 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/*
+ * What a drop overlay says, such as what a drop there does, or what holding a key does: a label over the overlay's tint.
+ * Its own type size, not one inherited from where the overlay shows.
+ */
+.drop-overlay-label {
+	max-width: calc(100% - 2 * var(--vscode-spacing-size80));
+	box-sizing: border-box;
+	font-size: var(--vscode-fontSize-body1);
+	padding: var(--vscode-spacing-size40) var(--vscode-spacing-size80);
+	border: var(--vscode-strokeThickness) solid var(--vscode-editorGroup-dropIntoPromptBorder, transparent);
+	border-radius: var(--vscode-cornerRadius-small);
+	color: var(--vscode-editorGroup-dropIntoPromptForeground);
+	background-color: var(--vscode-editorGroup-dropIntoPromptBackground);
+	line-height: normal;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* The key to hold, in what a drop overlay says, shown as a keybinding. */
+.drop-overlay-label i {
+	padding: 0 8px;
+	border: 1px solid hsla(0,0%,80%,.4);
+	margin: 0 1px;
+	border-radius: 5px;
+	background-color: rgba(255, 255, 255, 0.05);
+	font-style: normal;
+}

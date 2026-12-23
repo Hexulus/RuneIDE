@@ -1,0 +1,51 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/* Run widget in the title bar's command center: configuration picker, Run, Debug and Stop */
+
+.monaco-workbench .part.titlebar .command-center .action-item.run-configuration-picker {
+	margin-left: var(--vscode-spacing-size80);
+}
+
+.monaco-workbench .part.titlebar .command-center .run-configuration-picker .start-debug-action-item-dropdown-label {
+	display: flex;
+	align-items: center;
+	gap: var(--vscode-spacing-size40);
+	max-width: 240px;
+	height: 22px;
+	padding: 0 var(--vscode-spacing-size60) 0 var(--vscode-spacing-size80);
+	border-radius: var(--vscode-cornerRadius-medium);
+	color: var(--vscode-titleBar-activeForeground);
+	cursor: pointer;
+}
+
+.monaco-workbench .part.titlebar.inactive .command-center .run-configuration-picker .start-debug-action-item-dropdown-label {
+	color: var(--vscode-titleBar-inactiveForeground);
+}
+
+.monaco-workbench .part.titlebar .command-center .run-configuration-picker .start-debug-action-item-dropdown-label:hover {
+	background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+.monaco-workbench .part.titlebar .command-center .run-configuration-picker .start-debug-action-item-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.monaco-workbench .part.titlebar .command-center .run-configuration-picker .start-debug-action-item-dropdown-label > .codicon {
+	flex-shrink: 0;
+	font-size: var(--vscode-codiconFontSize-compact);
+}
+
+/* Keep the debug colors: the command center otherwise makes its icons inherit the title color */
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-center > .window-title > .command-center > .monaco-toolbar > .monaco-action-bar > .actions-container > .action-item.menu-entry > .action-label.codicon-debug-start,
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-center > .window-title > .command-center > .monaco-toolbar > .monaco-action-bar > .actions-container > .action-item.menu-entry > .action-label.codicon-debug-alt {
+	color: var(--vscode-debugIcon-startForeground);
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-center > .window-title > .command-center > .monaco-toolbar > .monaco-action-bar > .actions-container > .action-item.menu-entry > .action-label.codicon-debug-stop {
+	color: var(--vscode-debugIcon-stopForeground);
+}

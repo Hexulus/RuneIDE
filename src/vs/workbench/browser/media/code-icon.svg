@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000">
+	<defs>
+		<clipPath id="tile">
+			<rect x="44" y="44" width="1912" height="1912" rx="130"/>
+		</clipPath>
+		<filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+			<feGaussianBlur stdDeviation="75"/>
+		</filter>
+	</defs>
+	<rect x="44" y="44" width="1912" height="1912" rx="130" fill="#000000"/>
+	<path d="M849.5 129.9L1335.4 549.3L1289.3 683.7L952.9 1046.4L1350.4 1482L1352.9 1654.1L902.9 1142.1L912.2 1754.7L804.2 1854.3L778.3 256.8ZM897.3 303.5L1232.8 594.1L907.4 962.1Z" fill="#FFFFFF" fill-rule="evenodd" opacity="0.62" filter="url(#glow)" clip-path="url(#tile)"/>
+	<path d="M849.5 129.9L1335.4 549.3L1289.3 683.7L952.9 1046.4L1350.4 1482L1352.9 1654.1L902.9 1142.1L912.2 1754.7L804.2 1854.3L778.3 256.8ZM897.3 303.5L1232.8 594.1L907.4 962.1Z" fill="#FFFFFF" fill-rule="evenodd"/>
+</svg>

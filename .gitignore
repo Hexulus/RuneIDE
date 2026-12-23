@@ -1,0 +1,55 @@
+/*
+!/.eslint-ignore
+!/.gitattributes
+!/.gitignore
+!/.nvmrc
+!/.pnpmfile.mjs
+!/build/
+!/extensions/
+!/remote/
+!/resources/
+!/scripts/
+!/src/
+!/unity/
+!/cgmanifest.json
+!/gulpfile.mjs
+!/LICENSE.txt
+!/package.json
+!/pnpm-lock.yaml
+!/pnpm-workspace.yaml
+!/product.json
+!/README.md
+!/ThirdPartyNotices.txt
+!/tsfmt.json
+
+# Dependencies and build output
+node_modules
+# Installs use pnpm
+package-lock.json
+dist
+coverage/
+/extensions/**/out/
+src/vs/base/browser/ui/codicons/codicon/codicon.ttf
+build/darwin/.dmgbuild
+*.tsbuildinfo
+.tmp/
+.cache
+.eslintcache
+
+# Tests
+test/
+tests/
+test-workspace/
+*.test.ts
+*.test.mts
+/extensions/vscode-api-tests/
+/extensions/vscode-colorize-perf-tests/
+/extensions/vscode-colorize-tests/
+/extensions/vscode-test-resolver/
+/scripts/test*
+/scripts/integration-test-suites.sh
+
+# OS files
+.DS_Store
+Thumbs.db
+npm-debug.log
