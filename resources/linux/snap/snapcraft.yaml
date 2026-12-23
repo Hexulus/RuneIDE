@@ -1,15 +1,15 @@
 name: @@NAME@@
 version: '@@VERSION@@'
-title: Visual Studio Code
-summary: Code editing. Redefined.
+title: RuneIDE
+summary: VS Code without the AI, telemetry or Microsoft services
 description: |
-  Visual Studio Code is a new choice of tool that combines the
-  simplicity of a code editor with what developers need for the core
-  edit-build-debug cycle.
-contact: https://github.com/microsoft/vscode
-issues: https://github.com/microsoft/vscode/issues
-source-code: https://github.com/microsoft/vscode
-website: https://code.visualstudio.com/
+  RuneIDE is a code editor built from the open source code of VS Code,
+  with the AI features, telemetry and Microsoft services removed.
+  Extensions come from Open VSX.
+contact: https://github.com/Hexulus/RuneIDE/issues
+issues: https://github.com/Hexulus/RuneIDE/issues
+source-code: https://github.com/Hexulus/RuneIDE
+website: https://github.com/Hexulus/RuneIDE
 
 platforms:
   @@ARCHITECTURE@@:

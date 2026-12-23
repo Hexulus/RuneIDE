@@ -1,0 +1,16 @@
+APP="$(dirname "$(readlink -f "$0")")/usr/share/@@NAME@@"
+
+for arg do
+	case "$arg" in
+		-h | --help | -v | --version | --list-extensions | --install-extension | --install-extension=* | --uninstall-extension | --uninstall-extension=* | --update-extensions | --locate-extension | --locate-extension=* | --locate-shell-integration-path | --locate-shell-integration-path=* | --telemetry)
+			export ELECTRON_RUN_AS_NODE=1
+			exec "$APP/@@NAME@@" "$APP/resources/app/out/cli.js" "$@"
+			;;
+	esac
+done
+
+if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = "1" ]; then
+	set -- --no-sandbox "$@"
+fi
+
+exec "$APP/@@NAME@@" "$@"

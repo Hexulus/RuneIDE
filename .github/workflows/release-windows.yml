@@ -14,6 +14,12 @@ jobs:
     timeout-minutes: 300
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    env:
+      VSCODE_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,24 +56,54 @@ jobs:
       - name: Install dependencies
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          npm_config_arch: ${{ matrix.arch }}
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
         run: pnpm install --frozen-lockfile
 
-      - name: Build
+      - name: Compile
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm run gulp runeide-win32-x64-min
+        run: pnpm run gulp core-ci
 
-      - name: Build installer
+      - name: Build client and servers
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          pnpm run gulp runeide-win32-x64-inno-updater
-          pnpm run gulp runeide-win32-x64-user-setup
+          pnpm run gulp runeide-win32-$VSCODE_ARCH-min-ci
+          pnpm run gulp runeide-reh-win32-$VSCODE_ARCH-min-ci
+          pnpm run gulp runeide-reh-web-win32-$VSCODE_ARCH-min-ci
+
+      - name: Build installers
+        shell: bash
+        run: |
+          pnpm run gulp runeide-win32-$VSCODE_ARCH-inno-updater
+          pnpm run gulp runeide-win32-$VSCODE_ARCH-user-setup
+          pnpm run gulp runeide-win32-$VSCODE_ARCH-system-setup
+
+      - name: Build MSI
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: build/win32/msi/build.ps1
 
       - name: Collect release files
         shell: pwsh
         run: |
+          $arch = $env:VSCODE_ARCH
+          $version = (Get-Content product.json -Raw | ConvertFrom-Json).runeideVersion
           New-Item -ItemType Directory -Force release | Out-Null
-          Copy-Item .build/win32-x64/user-setup/RuneIDESetup.exe release/
-          7z a -tzip release/RuneIDE-win32-x64.zip ../RuneIDE-win32-x64/*
+          Copy-Item .build/win32-$arch/user-setup/RuneIDESetup.exe "release/RuneIDEUserSetup-$arch-$version.exe"
+          Copy-Item .build/win32-$arch/system-setup/RuneIDESetup.exe "release/RuneIDESetup-$arch-$version.exe"
+          if (Test-Path .build/win32-$arch/msi) {
+            Copy-Item .build/win32-$arch/msi/*.msi release/
+          }
+          7z a -tzip "release/RuneIDE-win32-$arch-$version.zip" ../RuneIDE-win32-$arch/*
+          if ($LASTEXITCODE) { throw "7z exited with code $LASTEXITCODE" }
+          foreach ($server in "reh", "reh-web") {
+            tar -czf "release/runeide-$server-win32-$arch-$version.tar.gz" -C ../runeide-$server-win32-$arch .
+            if ($LASTEXITCODE) { throw "tar exited with code $LASTEXITCODE" }
+          }
           foreach ($file in Get-ChildItem release) {
             $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
             Set-Content -NoNewline -Path "$($file.FullName).sha256" -Value "$hash  $($file.Name)"
@@ -75,13 +111,13 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: RuneIDE-win32-x64
+          name: RuneIDE-win32-${{ matrix.arch }}
           path: release/*
           retention-days: 7
 
   publish:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -90,14 +126,16 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: build/release
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: RuneIDE-win32-x64
+          pattern: RuneIDE-win32-*
+          merge-multiple: true
           path: release
 
       - name: Publish release
-        run: |
-          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --title "RuneIDE $GITHUB_REF_NAME" --generate-notes || true
-          fi
-          gh release upload "$GITHUB_REF_NAME" release/* --clobber
+        run: bash build/release/publish.sh release/*

@@ -1,0 +1,32 @@
+.monaco-dialog-box .dialog-message-row > .dialog-icon.dialog-product-icon {
+	align-self: flex-start;
+	width: 48px;
+	height: 48px;
+	background: url('../../../media/code-icon.svg') center / contain no-repeat;
+}
+
+.monaco-dialog-box.about-dialog .dialog-message-row .dialog-message-container .dialog-message {
+	font-size: var(--vscode-fontSize-heading3);
+	margin-bottom: var(--vscode-spacing-size80);
+}
+
+.monaco-dialog-box.about-dialog .about-dialog-details {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: var(--vscode-spacing-size20) var(--vscode-spacing-size160);
+	margin: 0;
+	white-space: normal;
+}
+
+.monaco-dialog-box.about-dialog .about-dialog-details dt {
+	color: var(--vscode-descriptionForeground);
+}
+
+.monaco-dialog-box.about-dialog .about-dialog-details dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.monaco-dialog-box.about-dialog .about-dialog-details dd.about-dialog-line {
+	grid-column: 1 / -1;
+}

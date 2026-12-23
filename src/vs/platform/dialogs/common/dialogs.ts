@@ -294,6 +294,7 @@ export interface ICustomDialogOptions {
 	readonly markdownDetails?: ICustomDialogMarkdown[];
 	readonly classes?: string[];
 	readonly icon?: ThemeIcon;
+	readonly productIcon?: boolean;
 	readonly disableCloseAction?: boolean;
 
 	/**

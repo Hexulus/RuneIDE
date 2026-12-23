@@ -141,7 +141,6 @@ async function runDmgBuild(settingsFile: string, volumeName: string, artifactPat
 
 async function main(buildDir?: string, outDir?: string): Promise<void> {
 	const arch = process.env['VSCODE_ARCH'];
-	const quality = process.env['VSCODE_QUALITY'];
 
 	if (!buildDir) {
 		throw new Error('Build directory argument is required');
@@ -160,20 +159,9 @@ async function main(buildDir?: string, outDir?: string): Promise<void> {
 	const appPath = path.join(appRoot, appName);
 	const dmgName = `RuneIDE-darwin-${arch}`;
 	const artifactPath = path.join(outDir, `${dmgName}.dmg`);
-	const backgroundPath = path.join(import.meta.dirname, `dmg-background-${quality}.tiff`);
+	const backgroundPath = path.join(import.meta.dirname, 'dmg-background-stable.tiff');
 	const diskIconPath = path.join(root, 'resources', 'darwin', 'code.icns');
-	let title = 'Code OSS';
-	switch (quality) {
-		case 'stable':
-			title = 'VS Code';
-			break;
-		case 'insider':
-			title = 'VS Code Insiders';
-			break;
-		case 'exploration':
-			title = 'VS Code Exploration';
-			break;
-	}
+	const title = product.nameLong;
 
 	if (!fs.existsSync(appPath)) {
 		throw new Error(`App path does not exist: ${appPath}`);

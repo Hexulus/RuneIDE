@@ -1,0 +1,124 @@
+name: Release macOS
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
+    env:
+      VSCODE_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check tag matches version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(jq -r .runeideVersion product.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match runeideVersion $version in product.json"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Enable pnpm
+        run: corepack enable pnpm
+
+      - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          npm_config_arch: ${{ matrix.arch }}
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+        run: pnpm install --frozen-lockfile
+
+      - name: Compile
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm run gulp core-ci
+
+      - name: Build client and servers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm run gulp runeide-darwin-$VSCODE_ARCH-min-ci
+          pnpm run gulp runeide-reh-darwin-$VSCODE_ARCH-min-ci
+          pnpm run gulp runeide-reh-web-darwin-$VSCODE_ARCH-min-ci
+
+      - name: Sign ad hoc
+        run: codesign --force --deep --sign - "../RuneIDE-darwin-$VSCODE_ARCH/RuneIDE.app"
+
+      - name: Build DMG
+        run: |
+          mkdir -p .build/darwin
+          node build/darwin/create-dmg.ts "$(dirname "$PWD")" "$PWD/.build/darwin"
+
+      - name: Collect release files
+        run: |
+          version=$(jq -r .runeideVersion product.json)
+          mkdir -p release
+          cp ".build/darwin/RuneIDE-darwin-$VSCODE_ARCH.dmg" "release/RuneIDE.$VSCODE_ARCH.$version.dmg"
+          (cd "../RuneIDE-darwin-$VSCODE_ARCH" && zip -r -X -y "$GITHUB_WORKSPACE/release/RuneIDE-darwin-$VSCODE_ARCH-$version.zip" RuneIDE.app)
+          for server in reh reh-web; do
+            tar -czf "release/runeide-$server-darwin-$VSCODE_ARCH-$version.tar.gz" -C "../runeide-$server-darwin-$VSCODE_ARCH" .
+          done
+          cd release
+          for file in *; do
+            shasum -a 256 "$file" > "$file.sha256"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: RuneIDE-darwin-${{ matrix.arch }}
+          path: release/*
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: build/release
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: RuneIDE-darwin-*
+          merge-multiple: true
+          path: release
+
+      - name: Publish release
+        run: bash build/release/publish.sh release/*

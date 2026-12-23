@@ -19,6 +19,25 @@ import { IMarkdownRendererService, openLinkFromMarkdown } from '../../../../plat
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { createWorkbenchDialogOptions } from './dialog.js';
 import { IHostService } from '../../../services/host/browser/host.js';
+import { $ } from '../../../../base/browser/dom.js';
+import './media/dialogHandler.css';
+
+function renderProductIcon(container: HTMLElement): void {
+	container.classList.add('dialog-product-icon');
+}
+
+function renderAboutDetails(details: string): HTMLElement {
+	const list = $('dl.about-dialog-details');
+	for (const line of details.split('\n')) {
+		const separator = line.indexOf(': ');
+		if (separator === -1) {
+			list.appendChild($('dd.about-dialog-line', undefined, line));
+		} else {
+			list.append($('dt', undefined, line.substring(0, separator)), $('dd', undefined, line.substring(separator + 2)));
+		}
+	}
+	return list;
+}
 
 export class BrowserDialogHandler extends AbstractDialogHandler {
 
@@ -75,17 +94,24 @@ export class BrowserDialogHandler extends AbstractDialogHandler {
 	}
 
 	async about(title: string, details: string, detailsToCopy: string): Promise<void> {
-
-		const { button } = await this.doShow(
-			Severity.Info,
+		const dialog = new Dialog(
+			this.layoutService.activeContainer,
 			title,
 			[
 				localize({ key: 'copy', comment: ['&& denotes a mnemonic'] }, "&&Copy"),
 				localize('ok', "OK")
 			],
-			details,
-			1
+			createWorkbenchDialogOptions({
+				detailElement: renderAboutDetails(details),
+				cancelId: 1,
+				type: 'info',
+				extraClasses: ['about-dialog'],
+				renderIcon: renderProductIcon
+			}, this.keybindingService, this.layoutService, this.hostService, BrowserDialogHandler.ALLOWABLE_COMMANDS)
 		);
+
+		const { button } = await dialog.show();
+		dialog.dispose();
 
 		if (button === 0) {
 			this.clipboardService.writeText(detailsToCopy);
@@ -130,6 +156,7 @@ export class BrowserDialogHandler extends AbstractDialogHandler {
 				type: this.getDialogType(type),
 				renderBody,
 				icon: customOptions?.icon,
+				renderIcon: customOptions?.productIcon ? renderProductIcon : undefined,
 				alignment: customOptions?.alignment === 'vertical' ? DialogContentsAlignment.Vertical : DialogContentsAlignment.Horizontal,
 				disableCloseAction: customOptions?.disableCloseAction,
 				buttonOptions: customOptions?.buttonDetails?.map(detail => ({ sublabel: detail })),

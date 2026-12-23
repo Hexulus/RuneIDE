@@ -91,7 +91,7 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
 				else {
 					const aboutDialogDetails = createNativeAboutDialogDetails(this.productService, await this.nativeHostService.getOSProperties());
 
-					await showAboutDialog(this.useCustomDialog ? this.browserImpl.value : this.nativeImpl.value, aboutDialogDetails, this.remoteAgentService);
+					await showAboutDialog(this.browserImpl.value, aboutDialogDetails, this.remoteAgentService);
 				}
 			} catch (error) {
 				result = error;
