@@ -33,6 +33,8 @@ parts:
     source: .
     build-attributes:
       - enable-patchelf
+    build-packages:
+      - patchelf
     stage-packages:
       - ca-certificates
       - libasound2t64

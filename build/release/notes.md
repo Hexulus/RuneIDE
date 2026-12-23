@@ -1,5 +1,3 @@
-Based on VS Code [@@VSCODE_VERSION@@](https://code.visualstudio.com/updates/v@@VSCODE_UPDATES@@)
-
 @@RELEASE_NOTES@@
 
 ## x86 64bits

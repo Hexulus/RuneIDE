@@ -25,9 +25,38 @@ RuneIDE is forked from [Code - OSS 1.151.1](https://github.com/microsoft/vscode)
 
 ## Install
 
-Grab `RuneIDESetup.exe` from [Releases](../../releases). It installs per user, so no admin rights needed.
+Everything is on the [Releases](../../releases) page, for x64 and ARM64. Pick the one that matches your machine.
 
-It's Windows x64 only for now. On macOS or Linux you'll have to [build it yourself](#building).
+### Windows
+
+- **User Installer** (`RuneIDEUserSetup-...exe`) installs just for you, no admin rights needed
+- **System Installer** (`RuneIDESetup-...exe`) installs for everyone on the PC
+- **.msi** same as the System Installer, but as an MSI (x64 only)
+- **.zip** if you don't want to install anything
+
+### macOS
+
+Open the `.dmg` and drag RuneIDE into Applications. There's also a `.zip` if you prefer.
+
+RuneIDE isn't signed, so macOS blocks it the first time. Go to **System Settings › Privacy & Security** and click **Open Anyway**. If macOS says the app is damaged, run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/RuneIDE.app
+```
+
+### Linux
+
+- Debian, Ubuntu: `sudo apt install ./runeide_<version>_amd64.deb`
+- Fedora, RHEL, openSUSE: `sudo dnf install ./runeide-<version>.x86_64.rpm`
+- AppImage: `chmod +x RuneIDE-*.AppImage`, then run it
+- Snap (x64 only): `sudo snap install --dangerous --classic ./runeide_<version>_amd64.snap`
+- .tar.gz: extract it anywhere and run `bin/runeide`
+
+On ARM64 swap `amd64` for `arm64` and `x86_64` for `aarch64`.
+
+### Remote Host and Web Host
+
+These are server builds for remote development
 
 ## What's different
 
@@ -46,22 +75,26 @@ Required:
 - Node 24.22.3
 - pnpm, via `corepack enable`
 - Python 3
-- Visual Studio Build Tools
-- Windows Only: `signtool.exe` from Windows SDK
+- Windows: Visual Studio Build Tools and `signtool.exe` from the Windows SDK
+- macOS: Xcode Command Line Tools
+- Linux: gcc, make and `libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev`
 
 Run from source:
 
 ```bash
 pnpm install
 pnpm run compile
-scripts\code.bat
+scripts\code.bat      # Windows
+./scripts/code.sh     # macOS and Linux
 ```
 
-Package it:
+Package it, with the platform as `win32`, `darwin` or `linux` and the arch as `x64` or `arm64`:
 
 ```bash
 pnpm run gulp runeide-win32-x64-min
 ```
+
+The release workflows in [.github/workflows](.github/workflows) have the full steps for every package type
 
 Windows installer:
 
@@ -82,10 +115,11 @@ RuneIDE has its own settings folder. To bring your VSCode settings over
 ## Supported platforms
 
 - [x] Windows 10+ x64
-- [ ] macOS
-- [ ] Linux
+- [ ] Windows 10+ ARM64
+- [ ] macOS, Intel and Apple Silicon
+- [ ] Linux x64 and ARM64, any distro with glibc 2.28 or newer
 
-The other platforms should build, but hasn't been tested yet
+Only the platforms checked off have been tested so far
 
 ## Thanks
 
