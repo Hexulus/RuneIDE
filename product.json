@@ -1,6 +1,7 @@
 {
 	"nameShort": "RuneIDE",
 	"nameLong": "RuneIDE",
+	"runeideVersion": "1.0.0",
 	"applicationName": "runeide",
 	"dataFolderName": ".runeide",
 	"sharedDataFolderName": ".runeide-shared",

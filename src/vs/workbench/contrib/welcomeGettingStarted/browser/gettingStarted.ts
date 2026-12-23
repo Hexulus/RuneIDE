@@ -935,7 +935,7 @@ export class GettingStartedPage extends EditorPane {
 			$('.welcome-logo', { 'aria-hidden': 'true' }),
 			$('.welcome-brand-text', {},
 				$('h1.product-name', {}, this.productService.nameLong),
-				$('span.welcome-version', {}, this.productService.version)));
+				$('span.welcome-version', {}, this.productService.runeideVersion ?? this.productService.version)));
 
 		const startList = this.buildStartList();
 		const recentList = this.buildRecentlyOpenedList();

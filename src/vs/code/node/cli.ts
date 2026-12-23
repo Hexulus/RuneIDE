@@ -58,6 +58,9 @@ export async function main(argv: string[]): Promise<void> {
 	// Version Info
 	else if (args.version) {
 		console.log(buildVersionMessage(product.version, product.commit));
+		if (product.runeideVersion) {
+			console.log(`${product.nameShort} ${product.runeideVersion}`);
+		}
 	}
 
 	// Shell integration
