@@ -146,6 +146,8 @@ export interface IWorkbenchExtensionEnablementService {
 	 */
 	canChangeEnablement(extension: IExtension): boolean;
 
+	getCannotChangeEnablementReason(extension: IExtension): string | undefined;
+
 	/**
 	 * Returns `true` if the enablement can be changed.
 	 */

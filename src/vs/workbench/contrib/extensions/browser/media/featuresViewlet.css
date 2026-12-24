@@ -1,0 +1,90 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.features-viewlet {
+	position: relative;
+	height: 100%;
+}
+
+.features-viewlet > .header {
+	box-sizing: border-box;
+	padding: var(--vscode-spacing-size60) var(--vscode-spacing-size120) var(--vscode-spacing-size60) var(--vscode-spacing-size200);
+}
+
+.features-viewlet > .features {
+	height: calc(100% - 41px);
+}
+
+.feature-list-item {
+	display: flex;
+	align-items: center;
+	gap: var(--vscode-spacing-size120);
+	height: 100%;
+	box-sizing: border-box;
+	padding: 0 var(--vscode-spacing-size120) 0 var(--vscode-spacing-size200);
+}
+
+.feature-list-item > .details {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.feature-list-item > .details > .header {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	height: 20px;
+}
+
+.feature-list-item > .details > .header > .name {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-weight: var(--vscode-fontWeight-semiBold);
+}
+
+.feature-list-item > .details > .header > .restart-required {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	margin-left: var(--vscode-spacing-size80);
+}
+
+.feature-list-item > .details > .header > .restart-required > .codicon {
+	font-size: 100%;
+}
+
+.feature-list-item > .details > .header > .restart-required > .extension-restart-required-label {
+	font-size: 11px;
+	white-space: nowrap;
+	color: var(--vscode-descriptionForeground);
+}
+
+.feature-list-item > .details > .description {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--vscode-descriptionForeground);
+}
+
+.monaco-list-row.selected .feature-list-item > .details > .description,
+.hc-black .feature-list-item > .details > .description,
+.hc-light .feature-list-item > .details > .description {
+	color: unset;
+}
+
+.monaco-list-row.disabled:not(.selected) .feature-list-item > .details,
+.monaco-list-row.disabled:not(.selected) .feature-list-item > .details > .description {
+	color: var(--vscode-disabledForeground);
+}
+
+.feature-list-item > .feature-switch {
+	display: flex;
+	flex-shrink: 0;
+}

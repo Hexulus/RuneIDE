@@ -87,6 +87,7 @@ export interface ExtensionsListViewOptions {
 	flexibleHeight?: boolean;
 	readonly onDidChangeTitle?: Event<string>;
 	hideBadge?: boolean;
+	featureRows?: boolean;
 }
 
 interface IQueryResult {
@@ -196,7 +197,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
 		const messageBox = append(messageContainer, $('.message'));
 		const extensionsList = append(container, $('.extensions-list'));
 		this.extensionsViewState = this._register(new ExtensionsViewState());
-		this.list = this._register(this.instantiationService.createInstance(ExtensionsList, extensionsList, this.id, {}, this.extensionsViewState)).list;
+		this.list = this._register(this.instantiationService.createInstance(ExtensionsList, extensionsList, this.id, {}, this.extensionsViewState, !!this.options.featureRows)).list;
 		ExtensionResultsListFocused.bindTo(this.list.contextKeyService);
 		this._register(this.list.onDidChangeFocus(e => this.extensionsViewState?.onFocusChange(coalesce(e.elements)), this));
 
@@ -1121,7 +1122,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
 					this.bodyTemplate.messageBox.textContent = message.text;
 				} else if (this.count() === 0) {
 					this.bodyTemplate.messageSeverityIcon.className = '';
-					this.bodyTemplate.messageBox.textContent = localize('no extensions found', "No extensions found.");
+					this.bodyTemplate.messageBox.textContent = this.options.featureRows ? localize('no features found', "No features found.") : localize('no extensions found', "No extensions found.");
 				}
 				if (this.bodyTemplate.messageBox.textContent) {
 					alert(this.bodyTemplate.messageBox.textContent);
@@ -1409,8 +1410,8 @@ export class StaticQueryExtensionsView extends ExtensionsListView {
 			uriIdentityService, logService);
 	}
 
-	override show(): Promise<IPagedModel<IExtension>> {
-		return super.show(this.options.query);
+	override show(filter: string): Promise<IPagedModel<IExtension>> {
+		return super.show(`${this.options.query} ${filter}`.trim());
 	}
 }
 

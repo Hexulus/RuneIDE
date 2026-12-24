@@ -83,11 +83,6 @@
 			}
 		}
 	],
-	"trustedExtensionAuthAccess": {
-		"microsoft": [
-			"vscode.github-authentication"
-		]
-	},
 	"onboardingKeymaps": [
 		{
 			"id": "vscode",

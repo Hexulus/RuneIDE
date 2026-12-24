@@ -244,6 +244,10 @@ export class Extension implements IExtension {
 	}
 
 	get publisherDisplayName(): string {
+		if (this.isBuiltin && this.publisher === 'vscode') {
+			return this.productService.nameLong;
+		}
+
 		if (this.gallery) {
 			return this.gallery.publisherDisplayName || this.gallery.publisher;
 		}

@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/extension.css';
-import { append, $ } from '../../../../base/browser/dom.js';
-import { IDisposable, dispose, combinedDisposable } from '../../../../base/common/lifecycle.js';
+import { append, $, show, hide } from '../../../../base/browser/dom.js';
+import { IDisposable, dispose, combinedDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
 import { IAction } from '../../../../base/common/actions.js';
 import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -16,7 +16,7 @@ import { ManageExtensionAction, ExtensionStatusLabelAction, RemoteInstallAction,
 import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
 import { RatingsWidget, InstallCountWidget, RecommendationWidget, RemoteBadgeWidget, ExtensionPackCountWidget as ExtensionPackBadgeWidget, SyncIgnoredWidget, ExtensionHoverWidget, ExtensionRuntimeStatusWidget, ExtensionRestartRequiredWidget, PreReleaseBookmarkWidget, PublisherWidget, ExtensionKindIndicatorWidget, ExtensionIconWidget, ExtensionWidget } from './extensionsWidgets.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
+import { EnablementState, IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { registerThemingParticipant, IColorTheme, ICssStyleCollector } from '../../../../platform/theme/common/themeService.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
@@ -25,8 +25,13 @@ import { IContextMenuService } from '../../../../platform/contextview/browser/co
 import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
 import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
 import { extensionVerifiedPublisherIconColor, verifiedPublisherIcon } from '../../../services/extensionManagement/common/extensionsIcons.js';
+import { Switch } from '../../../../base/browser/ui/toggle/switch.js';
+import { IHoverService } from '../../../../platform/hover/browser/hover.js';
+import { isCancellationError } from '../../../../base/common/errors.js';
+import { localize } from '../../../../nls.js';
 
 const EXTENSION_LIST_ELEMENT_HEIGHT = 72;
+const FEATURE_LIST_ELEMENT_HEIGHT = 48;
 
 export interface ITemplateData {
 	root: HTMLElement;
@@ -35,6 +40,7 @@ export interface ITemplateData {
 	description: HTMLElement;
 	installCount: HTMLElement;
 	ratings: HTMLElement;
+	enablementSwitch: ExtensionEnablementSwitchWidget;
 	extension: IExtension | null;
 	disposables: IDisposable[];
 	extensionDisposables: IDisposable[];
@@ -85,6 +91,7 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 		const syncIgnore = append(header, $('span.sync-ignored'));
 		const extensionKindIndicator = append(header, $('span'));
 		const activationStatus = append(header, $('span.activation-status'));
+		const enablementSwitch = this.instantiationService.createInstance(ExtensionEnablementSwitchWidget, append(headerContainer, $('.extension-switch')));
 		const description = append(details, $('.description.ellipsis'));
 		const footer = append(details, $('.footer'));
 		const publisherWidget = this.instantiationService.createInstance(PublisherWidget, append(footer, $('.publisher-container')), true);
@@ -148,6 +155,7 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 			this.instantiationService.createInstance(InstallCountWidget, installCount, true),
 			this.instantiationService.createInstance(RatingsWidget, ratings, true),
 			this.instantiationService.createInstance(ExtensionKindIndicatorWidget, extensionKindIndicator, true),
+			enablementSwitch,
 		];
 		const extensionContainers: ExtensionContainers = this.instantiationService.createInstance(ExtensionContainers, [...actions, ...widgets]);
 
@@ -155,7 +163,7 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 		const disposable = combinedDisposable(...actions, ...widgets, actionbar, actionBarListener, extensionContainers);
 
 		return {
-			root, element, name, installCount, ratings, description, disposables: [disposable], actionbar,
+			root, element, name, installCount, ratings, description, enablementSwitch, disposables: [disposable], actionbar,
 			extensionDisposables: [],
 			set extension(extension: IExtension) {
 				extensionContainers.extension = extension;
@@ -208,12 +216,14 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 		this.extensionViewState.onFocus(e => {
 			if (areSameExtensions(extension.identifier, e.identifier)) {
 				data.actionbar.setFocusable(true);
+				data.enablementSwitch.setFocusable(true);
 			}
 		}, this, data.extensionDisposables);
 
 		this.extensionViewState.onBlur(e => {
 			if (areSameExtensions(extension.identifier, e.identifier)) {
 				data.actionbar.setFocusable(false);
+				data.enablementSwitch.setFocusable(false);
 			}
 		}, this, data.extensionDisposables);
 	}
@@ -226,6 +236,170 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 		data.extensionDisposables = dispose(data.extensionDisposables);
 		data.disposables = dispose(data.disposables);
 	}
+}
+
+export class FeatureDelegate implements IListVirtualDelegate<IExtension> {
+	getHeight() { return FEATURE_LIST_ELEMENT_HEIGHT; }
+	getTemplateId() { return 'feature'; }
+}
+
+interface IFeatureTemplateData {
+	root: HTMLElement;
+	element: HTMLElement;
+	name: HTMLElement;
+	description: HTMLElement;
+	enablementSwitch: ExtensionEnablementSwitchWidget;
+	extension: IExtension | null;
+	disposables: IDisposable[];
+	extensionDisposables: IDisposable[];
+}
+
+export class FeatureRenderer implements IPagedRenderer<IExtension, IFeatureTemplateData> {
+
+	constructor(
+		private readonly extensionViewState: IExtensionsViewState,
+		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IWorkbenchExtensionEnablementService private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
+	) { }
+
+	get templateId() { return 'feature'; }
+
+	renderTemplate(root: HTMLElement): IFeatureTemplateData {
+		const element = append(root, $('.feature-list-item'));
+		const details = append(element, $('.details'));
+		const header = append(details, $('.header'));
+		const name = append(header, $('span.name'));
+		const restartRequired = append(header, $('span.restart-required'));
+		const description = append(details, $('.description.ellipsis'));
+		const enablementSwitch = this.instantiationService.createInstance(ExtensionEnablementSwitchWidget, append(element, $('.feature-switch')));
+
+		const extensionEnablementService = this.extensionEnablementService;
+		const widgets = [
+			new class extends ExtensionWidget {
+				render(): void {
+					root.classList.toggle('disabled', !!this.extension && !extensionEnablementService.isEnabledEnablementState(this.extension.enablementState));
+				}
+			}(),
+			enablementSwitch,
+			this.instantiationService.createInstance(ExtensionRestartRequiredWidget, restartRequired),
+		];
+		const extensionContainers: ExtensionContainers = this.instantiationService.createInstance(ExtensionContainers, widgets);
+
+		return {
+			root, element, name, description, enablementSwitch,
+			disposables: [combinedDisposable(...widgets, extensionContainers)],
+			extensionDisposables: [],
+			set extension(extension: IExtension) {
+				extensionContainers.extension = extension;
+			}
+		};
+	}
+
+	renderPlaceholder(index: number, data: IFeatureTemplateData): void {
+		data.element.classList.add('loading');
+		data.root.removeAttribute('data-extension-id');
+		data.extensionDisposables = dispose(data.extensionDisposables);
+		data.name.textContent = '';
+		data.description.textContent = '';
+		data.extension = null;
+	}
+
+	renderElement(extension: IExtension, index: number, data: IFeatureTemplateData): void {
+		data.element.classList.remove('loading');
+		data.root.setAttribute('data-extension-id', extension.identifier.id);
+		data.extensionDisposables = dispose(data.extensionDisposables);
+
+		data.name.textContent = extension.displayName;
+		data.description.textContent = extension.description;
+		data.extension = extension;
+
+		this.extensionViewState.onFocus(e => {
+			if (areSameExtensions(extension.identifier, e.identifier)) {
+				data.enablementSwitch.setFocusable(true);
+			}
+		}, this, data.extensionDisposables);
+
+		this.extensionViewState.onBlur(e => {
+			if (areSameExtensions(extension.identifier, e.identifier)) {
+				data.enablementSwitch.setFocusable(false);
+			}
+		}, this, data.extensionDisposables);
+	}
+
+	disposeElement(extension: IExtension, index: number, data: IFeatureTemplateData): void {
+		data.extensionDisposables = dispose(data.extensionDisposables);
+	}
+
+	disposeTemplate(data: IFeatureTemplateData): void {
+		data.extensionDisposables = dispose(data.extensionDisposables);
+		data.disposables = dispose(data.disposables);
+	}
+}
+
+class ExtensionEnablementSwitchWidget extends ExtensionWidget {
+
+	private readonly enablementSwitch: Switch;
+	private readonly hover = this._register(new MutableDisposable());
+
+	constructor(
+		private readonly container: HTMLElement,
+		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
+		@IWorkbenchExtensionEnablementService private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
+		@INotificationService private readonly notificationService: INotificationService,
+		@IHoverService private readonly hoverService: IHoverService,
+	) {
+		super();
+		container.classList.add('extension-enablement-switch');
+		// disabled buttons don't fire hover events
+		this.enablementSwitch = this._register(new Switch({ ariaLabel: '', title: false }));
+		this.enablementSwitch.domNode.tabIndex = -1;
+		append(container, this.enablementSwitch.domNode);
+		this._register(this.enablementSwitch.onChange(enable => this.setEnablement(enable)));
+	}
+
+	setFocusable(focusable: boolean): void {
+		this.enablementSwitch.domNode.tabIndex = focusable ? 0 : -1;
+	}
+
+	render(): void {
+		this.hover.clear();
+		const extension = this.extension;
+		if (!extension?.local || extension.state !== ExtensionState.Installed) {
+			hide(this.container);
+			return;
+		}
+		show(this.container);
+
+		const reason = this.extensionEnablementService.getCannotChangeEnablementReason(extension.local);
+		this.enablementSwitch.checked = this.extensionEnablementService.isEnabledEnablementState(extension.enablementState);
+		this.enablementSwitch.disabled = !!reason;
+		this.enablementSwitch.setAriaLabel(reason ? localize('featureSwitchUnavailable', "{0}. {1}", extension.displayName, reason) : extension.displayName);
+		if (reason) {
+			this.hover.value = this.hoverService.setupDelayedHover(this.container, { content: reason });
+		}
+	}
+
+	private async setEnablement(enable: boolean): Promise<void> {
+		const extension = this.extension;
+		if (!extension) {
+			return;
+		}
+		try {
+			await this.extensionsWorkbenchService.setEnablement(extension, getTargetEnablementState(enable, extension.enablementState));
+		} catch (error) {
+			if (!isCancellationError(error)) {
+				this.notificationService.error(error);
+			}
+		}
+		this.render();
+	}
+}
+
+function getTargetEnablementState(enable: boolean, current: EnablementState): EnablementState {
+	if (enable) {
+		return current === EnablementState.DisabledWorkspace ? EnablementState.EnabledWorkspace : EnablementState.EnabledGlobally;
+	}
+	return current === EnablementState.EnabledWorkspace ? EnablementState.DisabledWorkspace : EnablementState.DisabledGlobally;
 }
 
 registerThemingParticipant((theme: IColorTheme, collector: ICssStyleCollector) => {

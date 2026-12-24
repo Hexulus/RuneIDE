@@ -9,6 +9,7 @@
 .monaco-workbench .codicon.codicon-source-control-view-icon::before,
 .monaco-workbench .codicon.codicon-run-view-icon::before,
 .monaco-workbench .codicon.codicon-extensions-view-icon::before,
+.monaco-workbench .codicon.codicon-features-view-icon::before,
 .monaco-workbench .codicon.codicon-test-view-icon::before,
 .monaco-workbench .codicon.codicon-remote-explorer-view-icon::before {
 	content: '';
@@ -41,6 +42,11 @@
 .monaco-workbench .codicon.codicon-extensions-view-icon::before {
 	-webkit-mask: url('./toolWindows/tool-window-extensions.svg') no-repeat center / contain;
 	mask: url('./toolWindows/tool-window-extensions.svg') no-repeat center / contain;
+}
+
+.monaco-workbench .codicon.codicon-features-view-icon::before {
+	-webkit-mask: url('./toolWindows/tool-window-features.svg') no-repeat center / contain;
+	mask: url('./toolWindows/tool-window-features.svg') no-repeat center / contain;
 }
 
 .monaco-workbench .codicon.codicon-test-view-icon::before {

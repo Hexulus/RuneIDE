@@ -137,11 +137,15 @@ export class ExtensionEnablementService extends Disposable implements IWorkbench
 	}
 
 	canChangeEnablement(extension: IExtension): boolean {
+		return this.getCannotChangeEnablementReason(extension) === undefined;
+	}
+
+	getCannotChangeEnablementReason(extension: IExtension): string | undefined {
 		try {
 			this.throwErrorIfCannotChangeEnablement(extension);
-			return true;
+			return undefined;
 		} catch (error) {
-			return false;
+			return error.message;
 		}
 	}
 

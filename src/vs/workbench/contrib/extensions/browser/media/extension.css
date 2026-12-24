@@ -71,6 +71,17 @@
 	min-width: 0;
 }
 
+.extension-list-item > .details > .header-container > .extension-switch {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	margin-left: var(--vscode-spacing-size80);
+}
+
+.extension-enablement-switch > .monaco-switch:disabled {
+	pointer-events: none;
+}
+
 .extension-list-item > .details > .header-container > .header > .name {
 	font-weight: var(--vscode-fontWeight-semiBold);
 	white-space: nowrap;

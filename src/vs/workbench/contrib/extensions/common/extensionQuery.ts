@@ -17,7 +17,7 @@ export class Query {
 
 	static suggestions(query: string, galleryManifest: IExtensionGalleryManifest | null): string[] {
 
-		const commands = ['installed', 'updates', 'enabled', 'disabled', 'builtin', 'contribute'];
+		const commands = ['installed', 'updates', 'enabled', 'disabled', 'contribute'];
 		if (galleryManifest?.capabilities.extensionQuery?.filtering?.some(c => c.name === FilterType.Featured)) {
 			commands.push('featured');
 		}

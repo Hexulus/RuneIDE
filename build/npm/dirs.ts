@@ -42,7 +42,6 @@ export const workspaceMembers = [
 	'extensions/markdown-math',
 	'extensions/merge-conflict',
 	'extensions/mermaid-markdown-features',
-	'extensions/microsoft-authentication',
 	'extensions/notebook-renderers',
 	'extensions/npm',
 	'extensions/pdf-preview',

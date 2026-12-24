@@ -662,7 +662,7 @@ Registry.as<IViewContainersRegistry>(Extensions.ViewContainersRegistry).register
 			}
 		},
 		icon: icons.remoteExplorerViewIcon,
-		order: 4
+		order: 5
 	}, ViewContainerLocation.Sidebar);
 
 export class RemoteMarkers implements IWorkbenchContribution {

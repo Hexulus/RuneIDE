@@ -19,7 +19,7 @@ import { IListVirtualDelegate, IListRenderer, IListContextMenuEvent } from '../.
 import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { IModalEditorPartOptions } from '../../../../platform/editor/common/editor.js';
 import { isNonEmptyArray } from '../../../../base/common/arrays.js';
-import { Delegate, Renderer } from './extensionsList.js';
+import { Delegate, FeatureDelegate, FeatureRenderer, Renderer } from './extensionsList.js';
 import { listFocusForeground, listFocusBackground, foreground, editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
 import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
 import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
@@ -61,6 +61,7 @@ export class ExtensionsList extends Disposable {
 		viewId: string,
 		options: Partial<IWorkbenchPagedListOptions<IExtension>>,
 		extensionsViewState: IExtensionsViewState,
+		featureRows: boolean,
 		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
 		@IViewDescriptorService viewDescriptorService: IViewDescriptorService,
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
@@ -72,8 +73,8 @@ export class ExtensionsList extends Disposable {
 	) {
 		super();
 		this._register(this.contextMenuActionRunner.onDidRun(({ error }) => error && notificationService.error(error)));
-		const delegate = new Delegate();
-		const renderer = instantiationService.createInstance(Renderer, extensionsViewState, {
+		const delegate = featureRows ? new FeatureDelegate() : new Delegate();
+		const renderer = featureRows ? instantiationService.createInstance(FeatureRenderer, extensionsViewState) : instantiationService.createInstance(Renderer, extensionsViewState, {
 			hoverOptions: {
 				position: () => {
 					const viewLocation = viewDescriptorService.getViewLocationById(viewId);
@@ -96,7 +97,7 @@ export class ExtensionsList extends Disposable {
 					return getAriaLabelForExtension(extension);
 				},
 				getWidgetAriaLabel(): string {
-					return localize('extensions', "Extensions");
+					return featureRows ? localize('features', "Features") : localize('extensions', "Extensions");
 				}
 			},
 			overrideStyles: getLocationBasedViewColors(viewDescriptorService.getViewLocationById(viewId)).listOverrideStyles,
