@@ -1,0 +1,131 @@
+{
+  "name": "cpp-reference",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "10.0.0",
+  "publisher": "vscode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onWebviewPanel:cppReference"
+  ],
+  "main": "./out/extension",
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "scripts": {
+    "compile": "gulp compile-extension:cpp-reference && pnpm run build-webview",
+    "watch": "pnpm run build-webview && gulp watch-extension:cpp-reference",
+    "build-webview": "node ./esbuild.webview.mts",
+    "update-docs": "node ./build/update-docs.mts"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "cppReference.open",
+        "title": "%command.open%",
+        "icon": "$(home)"
+      },
+      {
+        "command": "cppReference.search",
+        "title": "%command.search%",
+        "icon": "$(search)"
+      },
+      {
+        "command": "cppReference.lookUp",
+        "title": "%command.lookUp%",
+        "enablement": "editorLangId == c || editorLangId == cpp"
+      },
+      {
+        "command": "cppReference.back",
+        "title": "%command.back%",
+        "icon": "$(arrow-left)",
+        "enablement": "cppReference.canGoBack"
+      },
+      {
+        "command": "cppReference.forward",
+        "title": "%command.forward%",
+        "icon": "$(arrow-right)",
+        "enablement": "cppReference.canGoForward"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "cppReference.back",
+          "when": "false"
+        },
+        {
+          "command": "cppReference.forward",
+          "when": "false"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "cppReference.lookUp",
+          "when": "editorLangId == c || editorLangId == cpp",
+          "group": "navigation@9"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "cppReference.back",
+          "when": "activeWebviewPanelId == cppReference",
+          "group": "navigation@1"
+        },
+        {
+          "command": "cppReference.forward",
+          "when": "activeWebviewPanelId == cppReference",
+          "group": "navigation@2"
+        },
+        {
+          "command": "cppReference.open",
+          "when": "activeWebviewPanelId == cppReference",
+          "group": "navigation@3"
+        },
+        {
+          "command": "cppReference.search",
+          "when": "activeWebviewPanelId == cppReference",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "cppReference.lookUp",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a",
+        "linux": "shift+alt+a",
+        "when": "editorTextFocus && editorLangId == c || editorTextFocus && editorLangId == cpp"
+      },
+      {
+        "command": "cppReference.back",
+        "key": "alt+left",
+        "mac": "ctrl+-",
+        "when": "activeWebviewPanelId == cppReference"
+      },
+      {
+        "command": "cppReference.forward",
+        "key": "alt+right",
+        "mac": "ctrl+shift+-",
+        "when": "activeWebviewPanelId == cppReference"
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "@types/vscode-webview": "^1.57.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hexulus/RuneIDE.git"
+  }
+}

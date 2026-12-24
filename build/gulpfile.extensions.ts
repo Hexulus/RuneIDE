@@ -45,6 +45,7 @@ const extensionCompilation = new BuildLifecycle(
 // The test and self-host extensions aren't in the public repository
 const compilations = [
 	'extensions/configuration-editing/tsconfig.json',
+	'extensions/cpp-reference/tsconfig.json',
 	'extensions/css-language-features/client/tsconfig.json',
 	'extensions/css-language-features/server/tsconfig.json',
 	'extensions/debug-auto-launch/tsconfig.json',

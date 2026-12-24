@@ -3,6 +3,7 @@
 LICENSE.txt eol=crlf
 ThirdPartyNotices.txt eol=crlf
 
+*.br binary
 *.bat eol=crlf
 *.cmd eol=crlf
 *.patch eol=lf

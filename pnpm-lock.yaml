@@ -688,6 +688,15 @@ importers:
         specifier: 24.x
         version: 24.12.4
 
+  extensions/cpp-reference:
+    devDependencies:
+      '@types/node':
+        specifier: 24.x
+        version: 24.13.2
+      '@types/vscode-webview':
+        specifier: ^1.57.0
+        version: 1.57.0
+
   extensions/css-language-features:
     dependencies:
       vscode-languageclient:

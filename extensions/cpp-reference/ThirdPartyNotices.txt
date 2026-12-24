@@ -1,0 +1,10 @@
+THIRD-PARTY SOFTWARE NOTICES
+For the RuneIDE C++ Reference
+
+1.       cppreference.com (https://cppreference.com)
+
+The pages, images and symbol list in the docs folder come from cppreference.com and are the work of its contributors. The offline copy was made with cppreference-doc (https://github.com/PeterFeicht/cppreference-doc).
+
+They are licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported License, not the MIT License used for the rest of RuneIDE. The full license is at https://creativecommons.org/licenses/by-sa/3.0/legalcode
+
+Changes: the site's menus, scripts and links to missing pages were removed, links were adjusted to work offline and each page got a footer. The changed pages are under the same license.

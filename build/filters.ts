@@ -49,6 +49,7 @@ export const unicodeFilter = Object.freeze<string[]>([
 	'!**/*.provisionprofile',
 
 	'!build/win32/**',
+	'!extensions/cpp-reference/docs/**',
 	'!extensions/markdown-language-features/notebook-out/*.js',
 	'!extensions/markdown-language-features/markdown-editor-out/*.js',
 	'!extensions/markdown-math/notebook-out/**',
@@ -101,6 +102,7 @@ export const indentationFilter = Object.freeze<string[]>([
 	'!test/automation/out/**',
 	'!test/monaco/out/**',
 	'!test/smoke/out/**',
+	'!extensions/cpp-reference/docs/**',
 	'!extensions/terminal-suggest/src/shell/zshBuiltinsCache.ts',
 	'!extensions/terminal-suggest/src/shell/fishBuiltinsCache.ts',
 	'!extensions/terminal-suggest/src/completions/upstream/**',
@@ -197,6 +199,7 @@ export const copyrightFilter = Object.freeze<string[]>([
 	'!resources/linux/snap/snapcraft.yaml',
 	'!resources/win32/bin/code.js',
 	'!resources/completions/**',
+	'!extensions/cpp-reference/docs/**',
 	'!extensions/configuration-editing/build/inline-allOf.ts',
 	'!extensions/markdown-language-features/media/highlight.css',
 	'!extensions/markdown-math/notebook-out/**',

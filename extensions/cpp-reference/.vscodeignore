@@ -1,0 +1,8 @@
+build/**
+out/**
+src/**
+preview-src/**
+esbuild.*
+tsconfig*.json
+**/*.tsbuildinfo
+.gitignore

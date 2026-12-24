@@ -19,6 +19,7 @@ export const workspaceMembers = [
 	'.vscode/extensions/vscode-selfhost-test-provider',
 	'extensions',
 	'extensions/configuration-editing',
+	'extensions/cpp-reference',
 	'extensions/css-language-features',
 	'extensions/css-language-features/server',
 	'extensions/debug-auto-launch',

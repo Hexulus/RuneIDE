@@ -1,0 +1,9 @@
+{
+	"displayName": "C++ Reference",
+	"description": "Offline C and C++ docs from cppreference.com.",
+	"command.open": "Open C++ Reference",
+	"command.search": "Search C++ Reference",
+	"command.lookUp": "Look Up in C++ Reference",
+	"command.back": "Go Back",
+	"command.forward": "Go Forward"
+}

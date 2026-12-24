@@ -1,0 +1,495 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	--border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+	--keyword: #569cd6;
+	--type: #4ec9b0;
+	--string: #ce9178;
+	--escape: #d7ba7d;
+	--number: #b5cea8;
+	--comment: #6a9955;
+	--directive: #c586c0;
+	--tint: color-mix(in srgb, var(--vscode-editor-background) 80%, transparent);
+
+	max-width: 1000px;
+	padding: 10px 26px 26px;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+body.vscode-light,
+body.vscode-high-contrast-light {
+	--keyword: #0000ff;
+	--type: #267f99;
+	--string: #a31515;
+	--escape: #ee0000;
+	--number: #098658;
+	--comment: #008000;
+	--directive: #af00db;
+}
+
+nav,
+footer {
+	color: var(--vscode-descriptionForeground);
+	font-size: 12px;
+}
+
+footer {
+	margin-top: 32px;
+	padding-top: 8px;
+	border-top: var(--border);
+}
+
+h1,
+h2,
+h3 {
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+h1 {
+	margin: 12px 0 16px;
+	font-size: 26px;
+}
+
+h2 {
+	font-size: 22px;
+}
+
+h3 {
+	margin: 24px 0 8px;
+	padding-bottom: 4px;
+	border-bottom: var(--border);
+	font-size: 18px;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+img {
+	background: white;
+}
+
+/* code */
+
+code,
+tt,
+pre,
+.mw-geshi,
+.t-lc,
+.t-dsc-see-tt > span {
+	font-family: var(--vscode-editor-font-family);
+	font-size: 13px;
+}
+
+code,
+tt {
+	padding: 0;
+	background: none;
+	color: inherit;
+}
+
+pre {
+	overflow-x: auto;
+	margin: 8px 0;
+	padding: 12px;
+	border-radius: 4px;
+	background: var(--vscode-textCodeBlock-background);
+	line-height: 1.4;
+}
+
+.t-c {
+	padding: 1px 4px;
+	border-radius: 3px;
+	background: var(--vscode-textCodeBlock-background);
+}
+
+.mw-geshi a {
+	color: var(--type);
+}
+
+.kw1,
+.kw2,
+.kw4 {
+	color: var(--keyword);
+}
+
+.co1,
+.coMULTI {
+	color: var(--comment);
+}
+
+.co2 {
+	color: var(--directive);
+}
+
+.st0 {
+	color: var(--string);
+}
+
+.es1,
+.es2,
+.es3,
+.es4,
+.es5 {
+	color: var(--escape);
+}
+
+.nu0,
+.nu6,
+.nu8,
+.nu12,
+.nu16,
+.nu17,
+.nu18,
+.nu19 {
+	color: var(--number);
+}
+
+/* version marks */
+
+.t-mark,
+.t-mark-rev {
+	color: var(--vscode-charts-green);
+	font-size: 12px;
+	font-weight: normal;
+}
+
+.t-mark-ts {
+	color: var(--vscode-charts-orange);
+}
+
+.t-cmark,
+.t-spar {
+	color: var(--vscode-descriptionForeground);
+}
+
+.t-spar {
+	font-style: italic;
+}
+
+.t-rev-begin {
+	border-collapse: collapse;
+}
+
+.t-rev > td {
+	padding: 4px 8px;
+	border: var(--border);
+}
+
+.t-rev > td:first-child {
+	border-right: none;
+}
+
+.t-rev > td:last-child {
+	border-left: none;
+	white-space: nowrap;
+}
+
+.t-rev > td > :first-child {
+	margin-top: 0;
+}
+
+.t-rev > td > :last-child {
+	margin-bottom: 0;
+}
+
+.t-rev-inl {
+	border: var(--border);
+}
+
+.t-rev-inl > span:last-child {
+	padding: 0 4px;
+}
+
+.t-rev-inl-noborder {
+	border: none;
+}
+
+/* declarations, syntax and descriptions */
+
+.t-dcl-begin,
+.t-sdsc-begin,
+.t-dsc-begin,
+.t-par-begin {
+	border-spacing: 0;
+}
+
+.t-dcl > td,
+.t-dcl-h > td,
+.t-dcl-sep > td,
+.t-dcl-rev-aux > td,
+.t-dsc > td,
+.t-dsc-hitem > td,
+.t-sdsc-sep {
+	border-top: var(--border);
+}
+
+.t-dcl > td,
+.t-sdsc > td {
+	padding: 6px 16px 6px 8px;
+}
+
+.t-dcl p {
+	margin: 0;
+}
+
+.t-dcl-sep > td,
+.t-sdsc-sep {
+	padding: 0;
+}
+
+.t-dcl-h > td,
+.t-dcl-header > td,
+.t-dsc-header > td {
+	padding: 8px 8px 2px;
+	font-size: 12px;
+}
+
+.t-dcl-h > td,
+.t-dsc-hitem > td,
+.t-par-hitem > td {
+	font-weight: 600;
+}
+
+/* the first row of a group already has these cells */
+.t-dcl-rev-num > .t-dcl-rev-aux ~ tr:not(.t-dcl-rev-aux) > td:nth-child(2),
+.t-dcl-rev-notes > .t-dcl-rev-aux ~ tr:not(.t-dcl-rev-aux) > td:nth-child(3) {
+	display: none;
+}
+
+.t-dsc > td,
+.t-dsc-hitem > td,
+.t-par > td,
+.t-par-req > td,
+.t-par-hitem > td {
+	padding: 4px 8px;
+}
+
+.t-dsc > td:first-child {
+	white-space: nowrap;
+}
+
+.t-dsc-member-div > div,
+.t-dsc-named-req-div > div {
+	display: inline-table;
+	padding-right: 4px;
+	vertical-align: middle;
+}
+
+.t-dsc-member-div > div:first-child,
+.t-par > td:first-child {
+	font-family: var(--vscode-editor-font-family);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.t-dsc-member-nobold-div > div:first-child {
+	font-family: inherit;
+	font-weight: normal;
+}
+
+.t-dsc-named-req-div > div:first-child {
+	font-style: italic;
+	font-weight: 600;
+}
+
+.t-par > td {
+	vertical-align: top;
+}
+
+.t-par > td:first-child {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.t-par-req .spacer {
+	display: inline-block;
+	width: 16px;
+}
+
+/* names and their version marks line up as rows */
+.t-lines {
+	display: table;
+}
+
+.t-lines > span {
+	display: table-row;
+}
+
+.t-lines > span:empty::after {
+	content: '\a0';
+}
+
+.t-li1,
+.t-li2,
+.t-li3 {
+	padding: 3px 0 3px 36px;
+	text-indent: -28px;
+}
+
+.t-li2 {
+	padding-left: 60px;
+}
+
+.t-li3 {
+	padding-left: 84px;
+}
+
+.t-li1 > *,
+.t-li2 > *,
+.t-li3 > * {
+	text-indent: 0;
+}
+
+.t-li {
+	display: inline-block;
+	min-width: 28px;
+}
+
+.t-member,
+.t-inherited,
+.t-inheritance-diagram,
+.t-image {
+	margin: 16px 0;
+	padding: 4px 16px 16px;
+	border: var(--border);
+}
+
+.t-inheritance-diagram,
+.t-image {
+	display: table;
+	padding: 8px;
+}
+
+.t-noexcept-full,
+.t-noexcept-inline,
+.t-noexcept-inline > .t-noexcept-box {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+/* tables */
+
+.wikitable,
+.dsctable,
+.eq-fun-cpp-table {
+	border-collapse: collapse;
+}
+
+.wikitable th,
+.wikitable td,
+.dsctable th,
+.dsctable td,
+.eq-fun-cpp-table > tbody > tr > td {
+	padding: 4px 8px;
+	border: var(--border);
+}
+
+.wikitable th,
+.dsctable th {
+	background: var(--vscode-keybindingTable-headerBackground);
+}
+
+.ambox {
+	margin: 8px 0;
+	border-left: 4px solid var(--vscode-charts-blue);
+	color: var(--vscode-descriptionForeground);
+	font-size: 12px;
+}
+
+.mainpagetable td {
+	padding: 8px 16px;
+	vertical-align: top;
+}
+
+.mainpagediv {
+	margin-left: 24px;
+}
+
+/* "body" is needed below, VS Code puts the theme colors in the style of <html> */
+
+/* the site's cell colors are too bright for dark themes, so tint them */
+body [style*="background: #"],
+body [style*="background:#"],
+body [style*="background-color:#"] {
+	background-image: linear-gradient(var(--tint), var(--tint)) !important;
+	color: var(--vscode-editor-foreground) !important;
+
+	* {
+		color: inherit;
+	}
+
+	a {
+		text-decoration: underline;
+	}
+}
+
+/* boxes made for a white page */
+body [style*="background: white"],
+body [style*="#F0F2F5"],
+body [style*="#e3f9df"] {
+	background: none !important;
+}
+
+body [style*="color: #505050"] {
+	color: inherit !important;
+}
+
+/* maths */
+
+.texhtml {
+	font-style: italic;
+}
+
+.t-mfrac > table {
+	display: inline-block;
+	border-spacing: 0;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.t-mfrac > table > tbody > tr:first-child > td {
+	border-bottom: 1px solid;
+}
+
+.t-mrad {
+	white-space: nowrap;
+}
+
+.t-mrad > span:nth-last-child(3) {
+	margin-right: -6px;
+	font-size: 10px;
+	vertical-align: 10px;
+}
+
+.t-mrad > span:last-child {
+	border-top: 1px solid;
+}
+
+.t-su {
+	display: inline-block;
+	margin-bottom: -4px;
+	font-size: 12px;
+	line-height: 1.2;
+	vertical-align: 11px;
+}
+
+.t-su-b {
+	vertical-align: -5px;
+}
+
+.t-mparen,
+.t-mparen > span {
+	display: inline-block;
+	vertical-align: middle;
+	white-space: nowrap;
+}
