@@ -1,0 +1,756 @@
+{
+  "name": "shader-validator",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "10.0.0",
+  "publisher": "vscode",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters"
+  ],
+  "activationEvents": [
+    "onLanguage:hlsl",
+    "onLanguage:glsl",
+    "onLanguage:wgsl"
+  ],
+  "main": "./out/extension",
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%workspaceTrust%"
+    }
+  },
+  "scripts": {
+    "compile": "gulp compile-extension:shader-validator",
+    "watch": "gulp watch-extension:shader-validator",
+    "build-server": "node ./build/server.mts"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "hlsl",
+        "aliases": [
+          "HLSL",
+          "hlsl"
+        ],
+        "extensions": [
+          ".hlsl",
+          ".hlsli",
+          ".fx",
+          ".fxh",
+          ".vsh",
+          ".psh",
+          ".cginc",
+          ".compute",
+          ".ush",
+          ".usf"
+        ],
+        "icon": {
+          "light": "./icons/hlsl.svg",
+          "dark": "./icons/hlsl.svg"
+        },
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "glsl",
+        "aliases": [
+          "GLSL",
+          "glsl"
+        ],
+        "extensions": [
+          ".glsl",
+          ".vert",
+          ".frag",
+          ".mesh",
+          ".task",
+          ".comp",
+          ".geom",
+          ".tesc",
+          ".tese",
+          ".rgen",
+          ".rchit",
+          ".rahit",
+          ".rcall",
+          ".rmiss",
+          ".rint"
+        ],
+        "icon": {
+          "light": "./icons/glsl.svg",
+          "dark": "./icons/glsl.svg"
+        },
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "wgsl",
+        "aliases": [
+          "WGSL",
+          "wgsl"
+        ],
+        "extensions": [
+          ".wgsl",
+          ".wesl"
+        ],
+        "icon": {
+          "light": "./icons/wgsl.svg",
+          "dark": "./icons/wgsl.svg"
+        },
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "spirv",
+        "aliases": [
+          "SPIR-V Assembly",
+          "spirv"
+        ]
+      },
+      {
+        "id": "dxil",
+        "aliases": [
+          "DXIL Assembly",
+          "dxil"
+        ]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "hlsl",
+        "scopeName": "source.hlsl",
+        "path": "./syntaxes/hlsl.tmLanguage.json"
+      },
+      {
+        "language": "glsl",
+        "scopeName": "source.glsl",
+        "path": "./syntaxes/glsl.tmLanguage.json"
+      },
+      {
+        "language": "wgsl",
+        "scopeName": "source.wgsl",
+        "path": "./syntaxes/wesl.tmLanguage.json"
+      },
+      {
+        "language": "spirv",
+        "scopeName": "source.spirv",
+        "path": "./syntaxes/spirv.tmLanguage.json"
+      },
+      {
+        "language": "dxil",
+        "scopeName": "source.dxil",
+        "path": "./syntaxes/dxil.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "%configuration.title%",
+      "properties": {
+        "shader-validator.validate": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%configuration.validate%",
+          "order": 0
+        },
+        "shader-validator.severity": {
+          "type": "string",
+          "enum": [
+            "none",
+            "error",
+            "warning",
+            "info",
+            "hint"
+          ],
+          "default": "info",
+          "markdownDescription": "%configuration.severity%",
+          "order": 1
+        },
+        "shader-validator.includes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "%configuration.includes%",
+          "order": 2
+        },
+        "shader-validator.defines": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.defines%",
+          "order": 3
+        },
+        "shader-validator.pathRemapping": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.pathRemapping%",
+          "order": 4
+        },
+        "shader-validator.glsl.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%configuration.glsl.enabled%",
+          "order": 5
+        },
+        "shader-validator.glsl.target": {
+          "type": "string",
+          "enum": [
+            "opengl",
+            "vulkan"
+          ],
+          "default": "opengl",
+          "enumItemLabels": [
+            "%configuration.glsl.target.opengl%",
+            "%configuration.glsl.target.vulkan%"
+          ],
+          "markdownEnumDescriptions": [
+            "%configuration.glsl.target.opengl%",
+            "%configuration.glsl.target.vulkan%"
+          ],
+          "markdownDescription": "%configuration.glsl.target%",
+          "order": 6
+        },
+        "shader-validator.glsl.version.version": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null,
+          "markdownDescription": "%configuration.glsl.version.version%",
+          "order": 7
+        },
+        "shader-validator.glsl.version.profile": {
+          "type": "string",
+          "enum": [
+            "Core",
+            "Compatibility",
+            "Es",
+            "None"
+          ],
+          "default": "Core",
+          "enumItemLabels": [
+            "%configuration.glsl.version.profile.Core%",
+            "%configuration.glsl.version.profile.Compatibility%",
+            "%configuration.glsl.version.profile.Es%",
+            "%configuration.glsl.version.profile.None%"
+          ],
+          "markdownDescription": "%configuration.glsl.version.profile%",
+          "order": 8
+        },
+        "shader-validator.glsl.preamble": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%configuration.glsl.preamble%",
+          "order": 9
+        },
+        "shader-validator.hlsl.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%configuration.hlsl.enabled%",
+          "order": 10
+        },
+        "shader-validator.hlsl.shaderModel": {
+          "type": "string",
+          "enum": [
+            "ShaderModel6",
+            "ShaderModel6_1",
+            "ShaderModel6_2",
+            "ShaderModel6_3",
+            "ShaderModel6_4",
+            "ShaderModel6_5",
+            "ShaderModel6_6",
+            "ShaderModel6_7",
+            "ShaderModel6_8"
+          ],
+          "default": "ShaderModel6_8",
+          "enumItemLabels": [
+            "%configuration.hlsl.shaderModel.ShaderModel6%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_1%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_2%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_3%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_4%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_5%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_6%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_7%",
+            "%configuration.hlsl.shaderModel.ShaderModel6_8%"
+          ],
+          "markdownDescription": "%configuration.hlsl.shaderModel%",
+          "order": 11
+        },
+        "shader-validator.hlsl.version": {
+          "type": "string",
+          "enum": [
+            "V2016",
+            "V2017",
+            "V2018",
+            "V2021"
+          ],
+          "default": "V2021",
+          "enumItemLabels": [
+            "%configuration.hlsl.version.V2016%",
+            "%configuration.hlsl.version.V2017%",
+            "%configuration.hlsl.version.V2018%",
+            "%configuration.hlsl.version.V2021%"
+          ],
+          "markdownDescription": "%configuration.hlsl.version%",
+          "order": 12
+        },
+        "shader-validator.hlsl.enable16bitTypes": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%configuration.hlsl.enable16bitTypes%",
+          "order": 13
+        },
+        "shader-validator.hlsl.spirv": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%configuration.hlsl.spirv%",
+          "order": 14
+        },
+        "shader-validator.hlsl.preamble": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%configuration.hlsl.preamble%",
+          "order": 15
+        },
+        "shader-validator.wgsl.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%configuration.wgsl.enabled%",
+          "order": 16
+        },
+        "shader-validator.wgsl.packageRoot": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%configuration.wgsl.packageRoot%",
+          "order": 17
+        },
+        "shader-validator.wgsl.packages": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.wgsl.packages%",
+          "order": 18
+        },
+        "shader-validator.symbols": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%configuration.symbols%",
+          "order": 19
+        },
+        "shader-validator.automaticVariantDiscovery": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%configuration.automaticVariantDiscovery%",
+          "order": 20
+        },
+        "shader-validator.experimentalMacroExpansion": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%configuration.experimentalMacroExpansion%",
+          "order": 21
+        },
+        "shader-validator.stageDefine.vertex": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.vertex%",
+          "order": 22
+        },
+        "shader-validator.stageDefine.fragment": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.fragment%",
+          "order": 23
+        },
+        "shader-validator.stageDefine.compute": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.compute%",
+          "order": 24
+        },
+        "shader-validator.stageDefine.geometry": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.geometry%",
+          "order": 25
+        },
+        "shader-validator.stageDefine.tesselationControl": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.tesselationControl%",
+          "order": 26
+        },
+        "shader-validator.stageDefine.tesselationEvaluation": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.tesselationEvaluation%",
+          "order": 27
+        },
+        "shader-validator.stageDefine.mesh": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.mesh%",
+          "order": 28
+        },
+        "shader-validator.stageDefine.task": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.task%",
+          "order": 29
+        },
+        "shader-validator.stageDefine.rayGeneration": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.rayGeneration%",
+          "order": 30
+        },
+        "shader-validator.stageDefine.closestHit": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.closestHit%",
+          "order": 31
+        },
+        "shader-validator.stageDefine.anyHit": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.anyHit%",
+          "order": 32
+        },
+        "shader-validator.stageDefine.callable": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.callable%",
+          "order": 33
+        },
+        "shader-validator.stageDefine.miss": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.miss%",
+          "order": 34
+        },
+        "shader-validator.stageDefine.intersect": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "%configuration.stageDefine.intersect%",
+          "order": 35
+        },
+        "shader-validator.configOverride": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%configuration.configOverride%",
+          "order": 36
+        },
+        "shader-validator.validateConfig": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%configuration.validateConfig%",
+          "order": 37
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "shader-validator.restartServer",
+        "title": "%command.restartServer%",
+        "category": "%command.category%"
+      },
+      {
+        "command": "shader-validator.showLogs",
+        "title": "%command.showLogs%",
+        "category": "%command.category%"
+      },
+      {
+        "command": "shader-validator.compile",
+        "title": "%command.compile%",
+        "category": "%command.category%"
+      },
+      {
+        "command": "shader-validator.disassemble",
+        "title": "%command.disassemble%",
+        "category": "%command.category%"
+      },
+      {
+        "command": "shader-validator.addVariant",
+        "title": "%command.addVariant%",
+        "category": "%command.category%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "shader-validator.addVariantAtCursor",
+        "title": "%command.addVariantAtCursor%",
+        "category": "%command.category%"
+      },
+      {
+        "command": "shader-validator.clearActiveVariant",
+        "title": "%command.clearActiveVariant%",
+        "category": "%command.category%"
+      },
+      {
+        "command": "shader-validator.loadVariants",
+        "title": "%command.loadVariants%",
+        "category": "%command.category%",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "shader-validator.refreshDependencies",
+        "title": "%command.refreshDependencies%",
+        "category": "%command.category%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "shader-validator.pinDependencies",
+        "title": "%command.pinDependencies%",
+        "category": "%command.category%",
+        "icon": "$(pin)"
+      },
+      {
+        "command": "shader-validator.unpinDependencies",
+        "title": "%command.unpinDependencies%",
+        "category": "%command.category%",
+        "icon": "$(pinned)"
+      },
+      {
+        "command": "shader-validator.goToVariant",
+        "title": "%command.goToVariant%",
+        "category": "%command.category%"
+      },
+      {
+        "command": "shader-validator.addItem",
+        "title": "%command.addItem%",
+        "category": "%command.category%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "shader-validator.editItem",
+        "title": "%command.editItem%",
+        "category": "%command.category%",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "shader-validator.compileVariant",
+        "title": "%command.compileVariant%",
+        "category": "%command.category%",
+        "icon": "$(play)"
+      },
+      {
+        "command": "shader-validator.disassembleVariant",
+        "title": "%command.disassembleVariant%",
+        "category": "%command.category%",
+        "icon": "$(output)"
+      },
+      {
+        "command": "shader-validator.deleteItem",
+        "title": "%command.deleteItem%",
+        "category": "%command.category%",
+        "icon": "$(trash)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "shader-validator.goToVariant",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.addItem",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.editItem",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.compileVariant",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.disassembleVariant",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.deleteItem",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.pinDependencies",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.unpinDependencies",
+          "when": "false"
+        },
+        {
+          "command": "shader-validator.compile",
+          "when": "editorLangId =~ /^(hlsl|glsl|wgsl)$/"
+        },
+        {
+          "command": "shader-validator.disassemble",
+          "when": "editorLangId =~ /^(hlsl|glsl|wgsl)$/"
+        },
+        {
+          "command": "shader-validator.addVariant",
+          "when": "editorLangId =~ /^(hlsl|glsl|wgsl)$/"
+        },
+        {
+          "command": "shader-validator.addVariantAtCursor",
+          "when": "editorLangId =~ /^(hlsl|glsl|wgsl)$/"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "shader-validator.addVariantAtCursor",
+          "when": "editorLangId =~ /^(hlsl|glsl|wgsl)$/ && resourceScheme == file",
+          "group": "1_modification@9"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "shader-validator.addVariant",
+          "when": "view == shader-validator.variants && editorLangId =~ /^(hlsl|glsl|wgsl)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "shader-validator.loadVariants",
+          "when": "view == shader-validator.variants",
+          "group": "navigation@2"
+        },
+        {
+          "command": "shader-validator.pinDependencies",
+          "when": "view == shader-validator.dependencies && !shader-validator.dependenciesPinned",
+          "group": "navigation@1"
+        },
+        {
+          "command": "shader-validator.unpinDependencies",
+          "when": "view == shader-validator.dependencies && shader-validator.dependenciesPinned",
+          "group": "navigation@1"
+        },
+        {
+          "command": "shader-validator.refreshDependencies",
+          "when": "view == shader-validator.dependencies",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "shader-validator.addItem",
+          "when": "view == shader-validator.variants && viewItem =~ /^(file|defines|includes)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "shader-validator.editItem",
+          "when": "view == shader-validator.variants && viewItem =~ /^(variant|stage|define|include)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "shader-validator.compileVariant",
+          "when": "view == shader-validator.variants && viewItem =~ /^(variant|sharedVariant)$/",
+          "group": "inline@3"
+        },
+        {
+          "command": "shader-validator.disassembleVariant",
+          "when": "view == shader-validator.variants && viewItem =~ /^(variant|sharedVariant)$/",
+          "group": "inline@4"
+        },
+        {
+          "command": "shader-validator.deleteItem",
+          "when": "view == shader-validator.variants && viewItem =~ /^(database|file|variant|define|include)$/",
+          "group": "inline@5"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "shader-validator",
+          "title": "%view.container%",
+          "icon": "./icons/shaders.svg"
+        }
+      ]
+    },
+    "views": {
+      "shader-validator": [
+        {
+          "id": "shader-validator.variants",
+          "name": "%view.variants%",
+          "when": "shader-validator.active"
+        },
+        {
+          "id": "shader-validator.dependencies",
+          "name": "%view.dependencies%",
+          "when": "shader-validator.active"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "shader-validator.variants",
+        "contents": "%view.variants.welcome%"
+      },
+      {
+        "view": "shader-validator.dependencies",
+        "contents": "%view.dependencies.welcome%"
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.x"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hexulus/RuneIDE.git"
+  }
+}

@@ -48,6 +48,7 @@ export const workspaceMembers = [
 	'extensions/php-language-features',
 	'extensions/references-view',
 	'extensions/search-result',
+	'extensions/shader-validator',
 	'extensions/terminal-suggest',
 	'extensions/typescript-language-features',
 	'extensions/vscode-api-tests',

@@ -1,0 +1,7 @@
+build/**
+out/**
+src/**
+bin/.*
+esbuild.mts
+tsconfig*.json
+**/*.tsbuildinfo

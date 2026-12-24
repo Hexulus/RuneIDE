@@ -5,6 +5,7 @@ ThirdPartyNotices.txt eol=crlf
 
 *.bat eol=crlf
 *.cmd eol=crlf
+*.patch eol=lf
 *.ps1 eol=lf
 *.sh eol=lf
 *.rtf -text

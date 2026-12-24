@@ -67,6 +67,7 @@ These are server builds for remote development
 - Reworked title bar, status bar, Welcome page, tool window icons and startup screen
 - The integrated browser, Remote Tunnels and the Accounts button are gone
 - A [Unity package](unity/com.nullrune.ide.runeide/README.md) so Unity picks RuneIDE as its script editor
+- Multiple other changes
 
 ## Building
 

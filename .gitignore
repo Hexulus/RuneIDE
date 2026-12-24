@@ -32,6 +32,7 @@ package-lock.json
 dist
 coverage/
 /extensions/**/out/
+/extensions/shader-validator/bin/
 src/vs/base/browser/ui/codicons/codicon/codicon.ttf
 build/darwin/.dmgbuild
 *.tsbuildinfo

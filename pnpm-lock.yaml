@@ -1293,6 +1293,16 @@ importers:
         specifier: 24.x
         version: 24.12.4
 
+  extensions/shader-validator:
+    dependencies:
+      vscode-languageclient:
+        specifier: ^11.0.0
+        version: 11.0.0
+    devDependencies:
+      '@types/node':
+        specifier: 24.x
+        version: 24.13.2
+
   extensions/terminal-suggest:
     devDependencies:
       '@types/mocha':

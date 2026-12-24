@@ -1,0 +1,109 @@
+diff --git a/shader-sense/src/validator/glslang.rs b/shader-sense/src/validator/glslang.rs
+index f3c5ae9..62489ae 100644
+--- a/shader-sense/src/validator/glslang.rs
++++ b/shader-sense/src/validator/glslang.rs
+@@ -5,7 +5,8 @@ use crate::{
+     include::IncludeHandler,
+     position::{ShaderFileRange, ShaderPosition},
+     shader::{
+-        GlslProfile, GlslSpirvVersion, GlslTargetClient, ShaderParams, ShaderStage, ShadingLanguage,
++        GlslProfile, GlslProfileVersion, GlslSpirvVersion, GlslTargetClient, ShaderParams, ShaderStage,
++        ShadingLanguage,
+     },
+     shader_error::{ShaderDiagnostic, ShaderDiagnosticList, ShaderDiagnosticSeverity, ShaderError},
+     validator::validator::{CompilationResult, Preamble},
+@@ -299,7 +300,7 @@ impl ValidatorImpl for Glslang {
+             } else {
+                 // If we dont have a stage, might require some preprocess to avoid errors.
+                 // glslang **REQUIRES** to have stage for linting.
+-                let default_stage = ShaderStage::Fragment;
++                let default_stage = guess_stage(content);
+                 if self.hlsl {
+                     // HLSL does not require version, simply assume stage.
+                     (default_stage, preamble + content, preamble_line_count)
+@@ -322,6 +323,11 @@ impl ValidatorImpl for Glslang {
+                 }
+             };
+ 
++        let shader_source = if self.hlsl {
++            shader_source
++        } else {
++            allow_includes(shader_source, params.compilation.glsl.version)
++        };
+         let source = ShaderSource::try_from(shader_source).expect("Failed to read from source");
+ 
+         let defines_copy = params.context.defines.clone();
+@@ -530,3 +536,73 @@ impl ValidatorImpl for Glslang {
+         }
+     }
+ }
++
++fn guess_stage(content: &str) -> ShaderStage {
++    let mut code = String::new();
++    for line in content.lines() {
++        code.push_str(line.split("//").next().unwrap_or(""));
++        code.push('\n');
++    }
++    let uses = |names: &[&str]| names.iter().any(|name| code.contains(name));
++
++    if uses(&["EmitVertex", "EndPrimitive"]) {
++        return ShaderStage::Geometry;
++    }
++    if uses(&["gl_TessCoord"]) {
++        return ShaderStage::TesselationEvaluation;
++    }
++    if uses(&["gl_TessLevelOuter", "gl_TessLevelInner"]) {
++        return ShaderStage::TesselationControl;
++    }
++    if uses(&["SetMeshOutputsEXT"]) {
++        return ShaderStage::Mesh;
++    }
++    if uses(&["EmitMeshTasksEXT"]) {
++        return ShaderStage::Task;
++    }
++    if uses(&["local_size_x", "gl_GlobalInvocationID", "gl_LocalInvocationID"]) {
++        return ShaderStage::Compute;
++    }
++    if uses(&["gl_FragCoord", "gl_FragColor", "gl_FragData", "gl_FragDepth", "gl_FrontFacing", "discard;"]) {
++        return ShaderStage::Fragment;
++    }
++    if uses(&["gl_Position", "gl_VertexID", "gl_InstanceID", "gl_VertexIndex", "gl_InstanceIndex"]) {
++        return ShaderStage::Vertex;
++    }
++    ShaderStage::Fragment
++}
++
++// glslang rejects #include unless the file enables it, but most engines handle it themselves
++fn allow_includes(source: String, forced_version: Option<GlslProfileVersion>) -> String {
++    if !source.contains("#include") {
++        return source;
++    }
++
++    let lines: Vec<&str> = source.split_inclusive('\n').collect();
++    let mut version = 100;
++    let mut is_es = true;
++    let mut insert_at = 0;
++    for (index, line) in lines.iter().enumerate() {
++        if line.trim_start().starts_with("#version") {
++            let words: Vec<&str> = line.split_whitespace().collect();
++            version = words.get(1).and_then(|word| word.parse().ok()).unwrap_or(100);
++            is_es = version == 100 || words.get(2) == Some(&"es");
++            insert_at = index + 1;
++            break;
++        }
++    }
++    if let Some(forced) = forced_version {
++        version = forced.version;
++        is_es = forced.profile == GlslProfile::Es;
++    }
++
++    // before 330, #line sets its own line instead of the next one
++    let line = if is_es || version >= 330 {
++        insert_at + 1
++    } else {
++        insert_at
++    };
++    let before = lines[..insert_at].concat();
++    let after = lines[insert_at..].concat();
++    format!("{before}#extension GL_GOOGLE_include_directive : enable\n#line {line}\n{after}")
++}
