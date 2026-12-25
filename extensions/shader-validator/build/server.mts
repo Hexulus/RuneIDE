@@ -106,7 +106,7 @@ function getCargoEnv(target: string): NodeJS.ProcessEnv {
 			env[`CFLAGS_${name}`] = sysroot;
 			env[`CXXFLAGS_${name}`] = sysroot;
 			env[`CARGO_TARGET_${upperName}_LINKER`] = `${toolchain}-gcc`;
-			env[`CARGO_TARGET_${upperName}_RUSTFLAGS`] = `-C link-arg=${sysroot}`;
+			env[`CARGO_TARGET_${upperName}_RUSTFLAGS`] = `-C link-arg=${sysroot} -C link-arg=-lstdc++fs`;
 		}
 	}
 
